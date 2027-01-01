@@ -2,7 +2,7 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## 1.0.1
 
 - A server makes no waiting call of a client once it has seen that client leave, or could not write to it. Before, one could still begin in the instant that followed.
 

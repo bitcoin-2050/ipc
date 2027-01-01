@@ -1,6 +1,6 @@
 [package]
 name = "bitcoin2050-ipc"
-version = "1.0.0"
+version = "1.0.1"
 description = "Talk to a Bitcoin node through its Unix socket: block templates, tips, RPC."
 authors = ["Mounir R'Quiba"]
 edition = "2024"
