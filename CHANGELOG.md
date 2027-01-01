@@ -2,6 +2,10 @@
 
 Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- A server makes no waiting call of a client once it has seen that client leave, or could not write to it. Before, one could still begin in the instant that followed.
+
 ## 1.0.0
 
 First version. Talks to a Bitcoin node through its Unix socket, to mine above all, and lets two programs of yours on one machine call each other in the format of Cap'n Proto.

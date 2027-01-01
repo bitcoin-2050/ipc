@@ -198,6 +198,8 @@ struct Answer {
 
 #[derive(Default)]
 struct ConnectionState {
+    /// Nobody is there for an answer any more: set at once, before the calls are canceled one by one.
+    is_over: bool,
     exports: HashMap<u32, Export>,
     export_ids_by_object: HashMap<usize, u32>,
     next_export_id: u32,
@@ -396,6 +398,7 @@ impl Shared {
     fn close(&self) {
         let cancellations: Vec<Arc<Cancellation>> = {
             let mut state = self.lock();
+            state.is_over = true;
             state.exports.clear();
             state.export_ids_by_object.clear();
             let answers = std::mem::take(&mut state.answers);
@@ -641,7 +644,7 @@ impl Shared {
             return Ok(ReleasedCalls::none());
         };
         let cancellation = Arc::clone(&answer.cancellation);
-        if cancellation.is_canceled() {
+        if state.is_over || cancellation.is_canceled() {
             drop(state);
             return self.end_call(question_id, Err(given_up_before_its_turn()));
         }
@@ -775,7 +778,7 @@ impl Shared {
     fn run(self: &Arc<Self>, dispatch: &Dispatch) {
         // It may have waited long for its thread, and its client may have left since: the reference does not make a call
         // canceled before it could be executed either (`mp/type-context.h`).
-        let outcome = if dispatch.cancellation.is_canceled() {
+        let outcome = if dispatch.cancellation.is_canceled() || self.lock().is_over {
             Err(given_up_before_its_turn())
         } else {
             self.serve(dispatch)
@@ -784,12 +787,14 @@ impl Shared {
         let taken = self
             .end_call(dispatch.question_id, outcome)
             .and_then(|released| self.take_released(released));
-        if taken.is_err()
-            && let Ok(writer) = self.writer.lock()
-        {
-            // The reader then sees the connection end and closes it; a socket already
-            // shut is no further fault.
-            shut_down(&writer).ok();
+        if taken.is_err() {
+            // The next call of this thread may begin before the reader sees the connection end.
+            self.lock().is_over = true;
+            if let Ok(writer) = self.writer.lock() {
+                // The reader then sees the connection end and closes it; a socket already
+                // shut is no further fault.
+                shut_down(&writer).ok();
+            }
         }
         drop(turn);
     }
