@@ -1,5 +1,7 @@
 # bitcoin2050-ipc
 
+[![tests](https://github.com/bitcoin-2050/ipc/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bitcoin-2050/ipc/actions/workflows/tests.yml) [![crates.io](https://img.shields.io/crates/v/bitcoin2050-ipc)](https://crates.io/crates/bitcoin2050-ipc) [![docs.rs](https://img.shields.io/docsrs/bitcoin2050-ipc)](https://docs.rs/bitcoin2050-ipc) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/bitcoin-2050/ipc/blob/main/LICENSE)
+
 ![bitcoin2050-ipc asks a Bitcoin node, through a socket of the same machine, for a block to mine, and tells your miner when there is a better one.](https://bitcoin2050.org/pictures/ipc/cover.svg)
 
 Ask a Bitcoin node for a block to mine, through a socket of the same machine, and be told at once when there is a better one. The same calls let two programs of yours talk, on one machine too: one asks, the other answers, in microseconds. The format is that of Cap'n Proto, and the systems are Linux and macOS.
